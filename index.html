@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rulz Xiterz | Uber Tech RAM</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<meta name="theme-color" content="#7b2cbf">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+background:#06000e;
+color:#fff;
+font-family:'Poppins',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+overflow-x:hidden
+}
+
+canvas{position:fixed;top:0;left:0;z-index:-1}
+
+.container{max-width:1100px;margin:auto;padding:20px}
+
+h1{
+font-family:'Orbitron',monospace;
+text-align:center;
+color:#d8b4ff;
+font-size:40px;
+letter-spacing:1px
+}
+
+.subtitle{
+text-align:center;
+color:#e9d5ff;
+margin-bottom:14px
+}
+
+.badges{
+display:flex;
+gap:10px;
+justify-content:center;
+flex-wrap:wrap;
+margin-bottom:14px
+}
+
+.badge{
+background:linear-gradient(45deg,#7b2cbf,#9d4edd);
+padding:6px 14px;
+border-radius:999px;
+font-weight:600;
+font-size:12px
+}
+
+.promo{
+background:linear-gradient(90deg,#7b2cbf,#9d4edd);
+border-radius:16px;
+padding:14px;
+text-align:center;
+margin:16px 0;
+font-weight:700;
+box-shadow:0 0 30px rgba(157,78,221,.35)
+}
+
+.promo small{
+display:block;
+font-weight:400;
+opacity:.9
+}
+
+.kpis{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:10px;
+margin:14px 0
+}
+
+.kpi{
+background:rgba(157,78,221,.15);
+border:1px solid #9d4edd;
+border-radius:14px;
+padding:12px;
+text-align:center
+}
+
+.kpi b{
+font-size:22px;
+color:#ffd6ff
+}
+
+.section{margin:26px 0}
+
+.cards{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:14px
+}
+
+.card{
+background:rgba(157,78,221,.16);
+border:1px solid #9d4edd;
+border-radius:20px;
+padding:18px;
+cursor:pointer;
+transition:.35s
+}
+
+.card:hover{
+transform:translateY(-6px) scale(1.02)
+}
+
+.title{
+font-family:'Orbitron',monospace;
+color:#e9d5ff
+}
+
+.spec{
+display:none;
+margin-top:10px;
+line-height:1.8
+}
+
+.price{
+margin-top:10px;
+font-weight:800;
+color:#ffd6ff
+}
+
+.features{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px
+}
+
+.feature{
+background:rgba(157,78,221,.12);
+border:1px dashed #9d4edd;
+border-radius:14px;
+padding:10px
+}
+
+.testimonials{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:12px
+}
+
+.t{
+background:rgba(157,78,221,.14);
+border:1px solid #9d4edd;
+border-radius:16px;
+padding:12px
+}
+
+.t b{color:#ffd6ff}
+
+.whatsapp{
+display:block;
+margin:22px auto;
+text-align:center;
+background:linear-gradient(45deg,#7b2cbf,#9d4edd);
+color:#fff;
+padding:16px 34px;
+border-radius:40px;
+font-weight:800;
+text-decoration:none;
+font-size:18px;
+box-shadow:0 0 24px #9d4edd
+}
+
+.footer{
+opacity:.75;
+text-align:center;
+font-size:12px;
+margin:20px 0
+}
+
+.appbar{
+position:sticky;
+top:0;
+backdrop-filter:blur(10px);
+background:rgba(10,0,20,.6);
+border-bottom:1px solid #9d4edd;
+padding:10px;
+z-index:5
+}
+
+.appbar .row{
+display:flex;
+justify-content:space-between;
+align-items:center
+}
+
+.counter{font-size:12px}
+
+@media(max-width:900px){
+.cards,.testimonials{grid-template-columns:1fr}
+.features{grid-template-columns:1fr}
+.kpis{grid-template-columns:1fr}
+h1{font-size:30px}
+}
+</style>
+</head>
+
+<body oncontextmenu="return false">
+<canvas id="fx"></canvas>
+
+<div class="appbar">
+  <div class="row">
+    <div class="counter">👁️ Live Viewers: <b id="viewers">0</b></div>
+    <div class="counter">⭐ Reviews: <b id="reviews">0</b></div>
+  </div>
+</div>
+
+<div class="container">
+
+<h1>Rulz Xiterz</h1>
+<p class="subtitle">Uber Tech RAM 🚀 Ultra Aim Control • Mobile Light</p>
+
+<div class="badges">
+  <span class="badge">Anti Lag</span>
+  <span class="badge">Fast Response</span>
+  <span class="badge">Mobile Friendly</span>
+</div>
+
+<div class="promo">
+🔥 PROMO TERBATAS HARI INI
+<small>Bonus setup & prioritas support via WhatsApp</small>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><b id="orders">0</b><div>Order Hari Ini</div></div>
+  <div class="kpi"><b>99%</b><div>Stabilitas</div></div>
+  <div class="kpi"><b>24/7</b><div>Support</div></div>
+</div>
+
+<div class="section">
+  <div class="cards">
+    <div class="card" onclick="toggle(1)">
+      <div class="title">RDC LITE</div>
+      <div class="spec" id="s1">
+        Easy Drag 20%<br>
+        Lock Head 56%<br>
+        Stabilizing 16%<br>
+        Lock Aim 17%<br>
+        Accuracy 90%
+        <div class="price">Rp 50.000</div>
+      </div>
+    </div>
+
+    <div class="card" onclick="toggle(2)">
+      <div class="title">RDC ULTRA</div>
+      <div class="spec" id="s2">
+        Easy Drag 30%<br>
+        Lock Head 70%<br>
+        Stabilizing 36%<br>
+        Lock Aim 47%<br>
+        Accuracy 85%
+        <div class="price">Rp 100.000</div>
+      </div>
+    </div>
+
+    <div class="card" onclick="toggle(3)">
+      <div class="title">RDC HUNTER</div>
+      <div class="spec" id="s3">
+        Easy Drag 56%<br>
+        Lock Head 89%<br>
+        Stabilizing 96%<br>
+        Lock Aim 70%<br>
+        Accuracy 85%
+        <div class="price">Rp 180.000</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <h3 class="title">Fitur Unggulan</h3>
+  <div class="features">
+    <div class="feature">🚀 Uber Tech RAM Booster</div>
+    <div class="feature">🎯 Smart Aim Prediction</div>
+    <div class="feature">⚡ Ultra Stabilizer Engine</div>
+    <div class="feature">🔒 Proteksi Dasar</div>
+  </div>
+</div>
+
+<div class="section">
+  <h3 class="title">Testimoni Pengguna</h3>
+  <div class="testimonials">
+    <div class="t">“Aim jadi halus & stabil.”<br><b>— Andi</b></div>
+    <div class="t">“HP kentang jadi enak.”<br><b>— Rizky</b></div>
+    <div class="t">“Respon cepat, recommended.”<br><b>— Fajar</b></div>
+  </div>
+</div>
+
+<a class="whatsapp" id="wa" href="https://wa.me/6283139460435" target="_blank">
+Order Sekarang via WhatsApp
+</a>
+
+<div class="footer">© 2026 Rulz Xiterz • App-like Landing Page</div>
+</div>
+
+<script>
+function toggle(id){
+const e=document.getElementById("s"+id);
+e.style.display=e.style.display==="block"?"none":"block";
+}
+
+// Counter simulasi
+const viewers=document.getElementById('viewers');
+const reviews=document.getElementById('reviews');
+const orders=document.getElementById('orders');
+
+let v=120+Math.floor(Math.random()*80);
+let r=340+Math.floor(Math.random()*120);
+let o=localStorage.getItem('orders')||12;
+
+viewers.textContent=v;
+reviews.textContent=r;
+orders.textContent=o;
+
+setInterval(()=>{
+v+=Math.random()>.5?1:-1;
+viewers.textContent=v;
+},3000);
+
+// WA tracking
+document.getElementById('wa').addEventListener('click',()=>{
+o=parseInt(o)+1;
+localStorage.setItem('orders',o);
+orders.textContent=o;
+});
+
+// Anti inspect ringan
+document.addEventListener("keydown",e=>{
+if(e.keyCode==123||(e.ctrlKey&&e.shiftKey&&e.keyCode==73)||(e.ctrlKey&&e.keyCode==85))
+e.preventDefault();
+});
+
+// Particle background
+const c=document.getElementById("fx");
+const x=c.getContext("2d");
+
+function resize(){
+c.width=innerWidth;
+c.height=innerHeight;
+}
+resize();
+addEventListener("resize",resize);
+
+let p=[];
+for(let i=0;i<90;i++){
+p.push({
+x:Math.random()*c.width,
+y:Math.random()*c.height,
+vx:(Math.random()-.5)*.8,
+vy:(Math.random()-.5)*.8,
+r:2
+});
+}
+
+(function anim(){
+x.clearRect(0,0,c.width,c.height);
+x.fillStyle="#9d4edd";
+p.forEach(o=>{
+o.x+=o.vx;
+o.y+=o.vy;
+if(o.x<0||o.x>c.width)o.vx*=-1;
+if(o.y<0||o.y>c.height)o.vy*=-1;
+x.beginPath();
+x.arc(o.x,o.y,o.r,0,Math.PI*2);
+x.fill();
+});
+requestAnimationFrame(anim);
+})();
+</script>
+
+</body>
+  </html>
