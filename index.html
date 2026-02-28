@@ -52,6 +52,89 @@ footer{
 }
 </style>
 </head>
+<body><h1>🔥 TAP TAP GAME 🔥</h1>
+<p>Klik secepat mungkin dalam 15 detik!</p><div class="score-board">
+Skor: <span id="score">0</span> | Waktu: <span id="time">15</span>
+</div><button onclick="startGame()">Mulai Game</button>
+
+<div class="game-area" id="gameArea"></div><footer>
+© 2026 Tap Tap Game<br>
+Created By Rulzz
+</footer><script>
+let score = 0;
+let timeLeft = 15;
+let gameInterval;
+let moveInterval;
+
+const gameArea = document.getElementById("gameArea");
+
+function startGame(){
+  score = 0;
+  timeLeft = 15;
+  document.getElementById("score").innerText = score;
+  document.getElementById("time").innerText = timeLeft;
+
+  spawnCharacter();
+
+  gameInterval = setInterval(()=>{
+    timeLeft--;
+    document.getElementById("time").innerText = timeLeft;
+    if(timeLeft <= 0){
+      clearInterval(gameInterval);
+      clearInterval(moveInterval);
+      alert("Game Selesai! Skor kamu: " + score);
+      gameArea.innerHTML = "";
+    }
+  },1000);
+}
+
+function spawnCharacter(){
+  gameArea.innerHTML = "";
+  const img = document.createElement("img");
+  img.src = "bahlil.jpg";
+  img.classList.add("character");
+
+  img.onclick = function(){
+    score++;
+    document.getElementById("score").innerText = score;
+    moveCharacter(img);
+  };
+
+  gameArea.appendChild(img);
+  moveCharacter(img);
+
+  moveInterval = setInterval(()=>{
+    moveCharacter(img);
+  },800);
+}
+
+function moveCharacter(el){
+  const maxX = gameArea.clientWidth - 120;
+  const maxY = gameArea.clientHeight - 120;
+  const randomX = Math.random() * maxX;
+  const randomY = Math.random() * maxY;
+  el.style.left = randomX + "px";
+  el.style.top = randomY + "px";
+}
+</script></body>
+</html>  margin-top:15px;
+  padding:10px 20px;
+  border:none;
+  border-radius:25px;
+  background:#00c6ff;
+  font-weight:600;
+  cursor:pointer;
+}
+button:hover{background:#00ffcc}
+footer{
+  position:absolute;
+  bottom:10px;
+  width:100%;
+  font-size:14px;
+  opacity:0.8;
+}
+</style>
+</head>
 <body><h1> TAP TAP GAME </h1>
 <p>Klik secepat mungkin dalam 15 detik!</p><div class="score-board">
 Skor: <span id="score">0</span> | Waktu: <span id="time">15</span>
