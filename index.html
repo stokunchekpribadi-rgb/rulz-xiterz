@@ -1,40 +1,184 @@
-<!DOCTYPE html><html lang="id">
+<!DOCTYPE html>
+<html>
 <head>
-<meta charset="UTF-8">
+<title>RULZZ PRO ADMIN</title>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tap Tap Game - Rulzz Edition</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
-body{
-  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
-  color:white;
-  text-align:center;
-  overflow:hidden;
+body{margin:0;font-family:Arial;background:#0f0f0f;color:#fff}
+.sidebar{width:230px;height:100vh;background:#141414;position:fixed;padding:20px}
+.sidebar h2{color:#00ffc3}
+.sidebar button{width:100%;padding:10px;margin:6px 0;background:#00ffc3;border:none;cursor:pointer;border-radius:6px}
+.content{margin-left:250px;padding:20px}
+.card{background:#1c1c1c;padding:15px;margin:10px 0;border-radius:10px}
+input,select{padding:8px;margin:5px 0;width:100%;border-radius:6px;border:none}
+button.action{background:#00ffc3;border:none;padding:6px;margin-top:5px;border-radius:6px;cursor:pointer}
+.login-box{width:320px;margin:100px auto;background:#1c1c1c;padding:20px;border-radius:12px}
+.stat{font-size:20px;color:#00ffc3}
+</style>
+</head>
+<body>
+
+<div id="loginPage">
+  <div class="login-box">
+    <h2>Admin Login</h2>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()" class="action">Login</button>
+  </div>
+</div>
+
+<div id="panel" style="display:none">
+  <div class="sidebar">
+    <h2>RULZZ PRO</h2>
+    <button onclick="showDash()">Dashboard</button>
+    <button onclick="showUser()">Kelola User</button>
+    <button onclick="logout()">Logout</button>
+  </div>
+
+  <div class="content">
+
+    <div id="dash">
+      <h2>Dashboard</h2>
+      <div class="card">Total User: <span class="stat" id="total">0</span></div>
+      <div class="card">Online: <span class="stat" id="online">0</span></div>
+      <div class="card">Active: <span class="stat" id="active">0</span></div>
+      <div class="card">Banned: <span class="stat" id="banned">0</span></div>
+      <div class="card">Expired: <span class="stat" id="expired">0</span></div>
+    </div>
+
+    <div id="userPage" style="display:none">
+      <h2>Tambah User</h2>
+      <input type="text" id="username" placeholder="Username">
+      <select id="role">
+        <option value="user">User</option>
+        <option value="admin">Admin</option>
+      </select>
+      <select id="duration">
+        <option value="7">7 Hari</option>
+        <option value="30">30 Hari</option>
+        <option value="9999">Lifetime</option>
+      </select>
+      <button onclick="addUser()" class="action">Generate & Tambah</button>
+
+      <h2>Daftar User</h2>
+      <div id="userList"></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// 🔥 GANTI CONFIG LU
+const firebaseConfig = {
+  apiKey: "ISI_APIKEY",
+  authDomain: "ISI_DOMAIN",
+  databaseURL: "ISI_DATABASE_URL",
+  projectId: "ISI_PROJECT_ID",
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const db=firebase.database();
+
+function login(){
+  auth.signInWithEmailAndPassword(
+    email.value,password.value
+  ).then(()=>{
+    loginPage.style.display="none";
+    panel.style.display="block";
+    loadDashboard();
+    loadUsers();
+  }).catch(e=>alert(e.message));
 }
-h1{margin-top:20px}
-.game-area{
-  position:relative;
-  width:100%;
-  height:70vh;
-  margin-top:20px;
+
+function logout(){
+  auth.signOut();
+  location.reload();
 }
-.character{
-  width:120px;
-  position:absolute;
-  cursor:pointer;
-  transition:transform 0.1s;
+
+function showDash(){dash.style.display="block";userPage.style.display="none";}
+function showUser(){dash.style.display="none";userPage.style.display="block";}
+
+function generateKey(){
+  return "RZ-"+Math.random().toString(36).substr(2,6).toUpperCase();
 }
-.character:active{
-  transform:scale(0.9);
+
+function addUser(){
+  const id="user_"+Date.now();
+  const key=generateKey();
+  const dur=parseInt(duration.value);
+  const exp=dur==9999?"lifetime":Date.now()+dur*24*60*60*1000;
+
+  db.ref("users/"+id).set({
+    username:username.value,
+    key:key,
+    role:role.value,
+    status:"active",
+    online:false,
+    device:"",
+    created:new Date().toLocaleString(),
+    expire:exp
+  });
+  alert("Key: "+key);
 }
-.score-board{
-  margin-top:10px;
-  font-size:20px;
-  font-weight:600;
+
+function loadDashboard(){
+  db.ref("users").on("value",snap=>{
+    const data=snap.val();
+    let total=0,online=0,active=0,banned=0,expired=0;
+
+    for(let id in data){
+      total++;
+      if(data[id].online) online++;
+      if(data[id].status=="active") active++;
+      if(data[id].status=="banned") banned++;
+      if(data[id].expire!="lifetime" && Date.now()>data[id].expire){
+        expired++;
+      }
+    }
+    total.innerText=total;
+    document.getElementById("online").innerText=online;
+    document.getElementById("active").innerText=active;
+    document.getElementById("banned").innerText=banned;
+    document.getElementById("expired").innerText=expired;
+  });
 }
-button{
-  margin-top:15px;
+
+function loadUsers(){
+  db.ref("users").on("value",snap=>{
+    const data=snap.val();
+    let html="";
+    for(let id in data){
+      html+=`
+      <div class="card">
+        <b>${data[id].username}</b><br>
+        Key: ${data[id].key}<br>
+        Role: ${data[id].role}<br>
+        Status: ${data[id].status}<br>
+        Online: ${data[id].online}<br>
+        Device: ${data[id].device}<br>
+        <button class="action" onclick="ban('${id}')">Ban</button>
+        <button class="action" onclick="activate('${id}')">Aktifkan</button>
+        <button class="action" onclick="resetDevice('${id}')">Reset Device</button>
+        <button class="action" onclick="del('${id}')">Delete</button>
+      </div>
+      `;
+    }
+    userList.innerHTML=html;
+  });
+}
+
+function ban(id){db.ref("users/"+id).update({status:"banned"});}
+function activate(id){db.ref("users/"+id).update({status:"active"});}
+function resetDevice(id){db.ref("users/"+id).update({device:""});}
+function del(id){db.ref("users/"+id).remove();}
+</script>
+</body>
+          </html>  margin-top:15px;
   padding:10px 20px;
   border:none;
   border-radius:25px;
